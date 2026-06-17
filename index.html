@@ -1,0 +1,1539 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Water Guardians: Human Impact on Earth's Water</title>
+<style>
+  :root {
+    --primary: #1a6fc4;
+    --secondary: #00b4d8;
+    --accent: #f72585;
+    --success: #06d6a0;
+    --warning: #ffd166;
+    --danger: #ef476f;
+    --bg: #0d1b2a;
+    --card: #1b2d45;
+    --card2: #223452;
+    --text: #e0f0ff;
+    --text2: #a0c4e8;
+    --border: #2a4a7a;
+    --glow: #00b4d8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* ANIMATIONS */
+  @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  @keyframes glow { 0%,100%{box-shadow:0 0 10px var(--glow)} 50%{box-shadow:0 0 30px var(--glow),0 0 60px var(--glow)} }
+  @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+  @keyframes shimmer { 0%{background-position:-200%} 100%{background-position:200%} }
+  @keyframes confettiFall {
+    0%{transform:translateY(-10px) rotate(0deg);opacity:1}
+    100%{transform:translateY(100vh) rotate(720deg);opacity:0}
+  }
+  @keyframes evolve {
+    0%{transform:scale(0.5) rotate(-10deg);opacity:0}
+    60%{transform:scale(1.2) rotate(5deg);opacity:1}
+    100%{transform:scale(1) rotate(0deg);opacity:1}
+  }
+  @keyframes slideIn { from{transform:translateX(100%)} to{transform:translateX(0)} }
+  @keyframes slideOut { from{transform:translateX(0)} to{transform:translateX(100%)} }
+  @keyframes flipCard { 0%{transform:rotateY(0deg)} 50%{transform:rotateY(90deg)} 100%{transform:rotateY(0deg)} }
+  @keyframes cardFlip { 0%{transform:rotateY(0)} 100%{transform:rotateY(180deg)} }
+  @keyframes rainbowBorder {
+    0%{border-color:#f72585} 25%{border-color:#f7c325} 50%{border-color:#06d6a0} 75%{border-color:#00b4d8} 100%{border-color:#f72585}
+  }
+
+  /* SCREENS */
+  .screen { display:none; min-height:100vh; animation:fadeIn 0.5s ease; }
+  .screen.active { display:flex; flex-direction:column; }
+
+  /* REGISTRATION */
+  #reg-screen {
+    background: linear-gradient(135deg, #0d1b2a 0%, #1a3a5c 50%, #0d2a3a 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .reg-container {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    animation: fadeIn 0.8s ease;
+  }
+  .game-title {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .game-title h1 {
+    font-size: 1.8rem;
+    background: linear-gradient(90deg, #00b4d8, #f72585, #ffd166);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .game-title p { color: var(--text2); font-size: 0.9rem; }
+  .water-icon { font-size: 4rem; text-align:center; display:block; margin-bottom:10px; animation:bounce 2s infinite; }
+  .form-group { margin-bottom: 20px; }
+  .form-group label { display:block; color:var(--text2); font-size:0.85rem; margin-bottom:6px; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; }
+  .form-group input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 1rem;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+  }
+  .form-group input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(0,180,216,0.2); }
+  .form-group input.valid { border-color: var(--success); }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,180,216,0.4); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-success { background: linear-gradient(135deg, #06d6a0, #00b4d8); color: white; }
+  .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(6,214,160,0.4); }
+  .btn-danger { background: linear-gradient(135deg, var(--danger), #f72585); color: white; }
+  .btn-warning { background: linear-gradient(135deg, var(--warning), #ffb700); color: #000; }
+
+  /* GAME LAYOUT */
+  #game-screen {
+    flex-direction: row;
+    min-height: 100vh;
+  }
+  .evolution-panel {
+    width: 280px;
+    min-width: 280px;
+    background: linear-gradient(180deg, #0d1b2a, #1a2a3a);
+    border-right: 2px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 15px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .evolution-title { font-size: 0.8rem; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px; font-weight: 700; }
+  .animal-display {
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,180,216,0.2), rgba(0,180,216,0.05));
+    border: 3px solid var(--secondary);
+    margin-bottom: 15px;
+    position: relative;
+    animation: glow 2s infinite;
+  }
+  .animal-svg { width: 140px; height: 140px; transition: all 0.5s; }
+  .animal-name { font-size: 1rem; font-weight: 700; color: var(--secondary); text-align:center; margin-bottom: 5px; }
+  .animal-stage { font-size: 0.75rem; color: var(--text2); text-align:center; margin-bottom: 15px; }
+  .evolution-stages { width: 100%; }
+  .stage-item {
+    display: flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    font-size: 0.78rem;
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.03);
+  }
+  .stage-item.done { background: rgba(6,214,160,0.15); color: var(--success); }
+  .stage-item.current { background: rgba(0,180,216,0.2); color: var(--secondary); font-weight:700; animation:pulse 1.5s infinite; }
+  .stage-item.locked { color: rgba(255,255,255,0.25); }
+  .stage-dot { width:10px;height:10px;border-radius:50%;margin-right:8px;flex-shrink:0; }
+  .stage-item.done .stage-dot { background: var(--success); }
+  .stage-item.current .stage-dot { background: var(--secondary); }
+  .stage-item.locked .stage-dot { background: rgba(255,255,255,0.2); }
+
+  /* INFO BAR */
+  .info-bar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 0.75rem;
+  }
+  .info-item { display:flex;align-items:center;gap:4px;background:var(--card2);padding:4px 10px;border-radius:20px;white-space:nowrap; }
+  .info-label { color: var(--text2); }
+  .info-value { color: var(--text); font-weight: 700; }
+  .score-label { color: var(--warning); font-size:0.65rem; font-style:italic; }
+
+  /* MAIN CONTENT */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .content-area {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 700px;
+    margin: 0 auto;
+    animation: fadeIn 0.4s ease;
+  }
+  .section-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 15px;
+  }
+  .badge-mcq { background: rgba(247,37,133,0.2); color: #f72585; border: 1px solid #f72585; }
+  .badge-tf { background: rgba(255,209,102,0.2); color: var(--warning); border: 1px solid var(--warning); }
+  .badge-match { background: rgba(6,214,160,0.2); color: var(--success); border: 1px solid var(--success); }
+  .badge-memory { background: rgba(0,180,216,0.2); color: var(--secondary); border: 1px solid var(--secondary); }
+  .question-counter { display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:0.85rem;color:var(--text2); }
+  .progress-bar-wrap { height: 6px; background: var(--card2); border-radius: 3px; margin-bottom: 20px; overflow:hidden; }
+  .progress-bar-fill { height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width 0.5s ease; }
+  .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 22px; line-height: 1.5; }
+  .options-list { list-style: none; display:flex;flex-direction:column;gap:10px; }
+  .option-btn {
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    background: var(--card2);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.95rem;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--secondary); background: rgba(0,180,216,0.1); transform: translateX(4px); }
+  .option-btn.correct { border-color: var(--success); background: rgba(6,214,160,0.15); color: var(--success); }
+  .option-btn.wrong { border-color: var(--danger); background: rgba(239,71,111,0.15); color: var(--danger); }
+  .option-btn:disabled { cursor: not-allowed; }
+  .option-letter { width:28px;height:28px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;flex-shrink:0; }
+  .feedback-box { padding:14px 18px;border-radius:12px;margin:16px 0;font-weight:600;animation:fadeIn 0.3s; }
+  .feedback-correct { background:rgba(6,214,160,0.15);border:1px solid var(--success);color:var(--success); }
+  .feedback-wrong { background:rgba(239,71,111,0.15);border:1px solid var(--danger);color:var(--danger); }
+  .next-btn {
+    margin-top: 16px;
+    padding: 12px 28px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: none;
+  }
+  .next-btn.show { display: inline-block; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,180,216,0.4); }
+
+  /* TF BUTTONS */
+  .tf-btns { display:flex;gap:15px;justify-content:center;margin-top:10px; }
+  .tf-btn {
+    flex: 1;
+    max-width: 160px;
+    padding: 16px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--card2);
+    color: var(--text);
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .tf-btn:hover:not(:disabled) { transform: translateY(-3px); }
+  .tf-true:hover:not(:disabled) { border-color: var(--success); background: rgba(6,214,160,0.15); }
+  .tf-false:hover:not(:disabled) { border-color: var(--danger); background: rgba(239,71,111,0.15); }
+  .tf-btn.correct { border-color: var(--success); background: rgba(6,214,160,0.2); color: var(--success); }
+  .tf-btn.wrong { border-color: var(--danger); background: rgba(239,71,111,0.2); color: var(--danger); }
+
+  /* MATCHING */
+  .matching-area { display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:10px; }
+  .match-col { display:flex;flex-direction:column;gap:10px;flex:1;min-width:180px; }
+  .match-item {
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--card2);
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    text-align: center;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+  }
+  .match-item:hover { border-color: var(--secondary); transform: scale(1.02); }
+  .match-item.selected { border-color: var(--secondary); background: rgba(0,180,216,0.2); animation: glow 1s infinite; }
+  .match-item.matched-correct { border-color: var(--success); background: rgba(6,214,160,0.15); color: var(--success); pointer-events:none; }
+  .match-item.matched-wrong { border-color: var(--danger); background: rgba(239,71,111,0.15); color: var(--danger); }
+  .match-col-label { font-size:0.8rem;color:var(--text2);text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px; }
+  .match-connector { display:flex;align-items:center;justify-content:center;padding:0 5px;font-size:1.5rem;color:var(--text2); }
+  .match-attempts { text-align:center;margin-top:10px;font-size:0.9rem; }
+  .attempts-danger { color:var(--danger);font-weight:700; }
+
+  /* MEMORY GAME */
+  .memory-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .memory-card {
+    aspect-ratio: 1;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+    border-radius: 10px;
+  }
+  .memory-card.flipped { transform: rotateY(180deg); }
+  .memory-card.matched { transform: rotateY(180deg); }
+  .card-front, .card-back {
+    position: absolute;
+    inset: 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
+  }
+  .card-front {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    font-size: 1.5rem;
+    border: 2px solid var(--secondary);
+  }
+  .card-back {
+    background: var(--card);
+    border: 2px solid var(--border);
+    transform: rotateY(180deg);
+    font-size: 0.7rem;
+    text-align: center;
+    padding: 8px;
+    color: var(--text);
+  }
+  .memory-card.matched .card-back { border-color: var(--success); background: rgba(6,214,160,0.15); }
+  .memory-stats { display:flex;gap:15px;justify-content:center;flex-wrap:wrap;margin-bottom:15px; }
+  .memory-stat { background:var(--card2);padding:8px 16px;border-radius:20px;font-size:0.85rem;text-align:center; }
+  .memory-stat-val { font-weight:700;color:var(--secondary);font-size:1.1rem; }
+  .memory-warning { color:var(--danger);font-weight:700;font-size:0.85rem;text-align:center;margin-top:8px; }
+
+  /* NOTES PANEL */
+  .notes-toggle {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+    background: linear-gradient(135deg, #2a7a5c, #00b4d8);
+    border: none;
+    border-radius: 10px 0 0 10px;
+    color: white;
+    padding: 12px 8px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 700;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 1px;
+    box-shadow: -4px 0 15px rgba(0,0,0,0.3);
+    transition: all 0.3s;
+  }
+  .notes-toggle:hover { padding-left: 14px; background: linear-gradient(135deg, #00b4d8, #2a7a5c); }
+  .notes-panel {
+    position: fixed;
+    right: -400px;
+    top: 0;
+    width: 380px;
+    height: 100vh;
+    background: #0f1f30;
+    border-left: 2px solid var(--secondary);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    transition: right 0.4s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: -10px 0 40px rgba(0,0,0,0.5);
+  }
+  .notes-panel.open { right: 0; }
+  .notes-header { padding:16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--card); }
+  .notes-header h3 { color:var(--secondary);font-size:1rem; }
+  .notes-close { background:none;border:none;color:var(--text);font-size:1.3rem;cursor:pointer;padding:4px 8px;border-radius:6px;transition:background 0.2s; }
+  .notes-close:hover { background:var(--card2); }
+  .notes-search { padding:10px 16px;border-bottom:1px solid var(--border); }
+  .notes-search input { width:100%;padding:8px 12px;background:var(--card2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:0.85rem;outline:none; }
+  .notes-search input:focus { border-color:var(--secondary); }
+  .notes-reminder { padding:10px 16px;background:rgba(255,209,102,0.1);border-bottom:1px solid var(--border);font-size:0.78rem;color:var(--warning);font-style:italic; }
+  .notes-body { flex:1;overflow-y:auto;padding:16px;font-size:0.82rem;line-height:1.6; }
+  .notes-body h4 { color:var(--secondary);margin:12px 0 6px;font-size:0.9rem; }
+  .notes-body h5 { color:var(--warning);margin:8px 0 4px;font-size:0.82rem; }
+  .notes-body ul { padding-left:16px;margin:4px 0; }
+  .notes-body li { color:var(--text2);margin:2px 0; }
+  .notes-body p { color:var(--text2);margin:4px 0; }
+  .notes-body .highlight { background:rgba(255,209,102,0.3);color:var(--warning);border-radius:2px;padding:0 2px; }
+
+  /* RESULTS / CERTIFICATE */
+  .results-card { background:var(--card);border:2px solid var(--border);border-radius:20px;padding:30px;max-width:700px;margin:0 auto; }
+  .results-grid { display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:20px 0; }
+  .result-item { background:var(--card2);padding:14px;border-radius:12px;text-align:center; }
+  .result-item-label { font-size:0.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px; }
+  .result-item-val { font-size:1.3rem;font-weight:700;color:var(--secondary); }
+  .certificate {
+    background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #0a1628 100%);
+    border: 4px solid var(--warning);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 680px;
+    margin: 20px auto;
+    text-align: center;
+    position: relative;
+    animation: rainbowBorder 3s infinite;
+  }
+  .cert-title { font-size: 1.6rem; color: var(--warning); font-weight: 900; margin-bottom: 8px; }
+  .cert-subtitle { font-size: 0.9rem; color: var(--text2); margin-bottom: 20px; }
+  .cert-name { font-size: 2rem; color: white; font-weight: 900; margin: 12px 0; text-decoration: underline; text-decoration-color: var(--secondary); }
+  .cert-info { color: var(--text2); margin: 6px 0; font-size: 0.9rem; }
+  .cert-score { font-size: 2.5rem; font-weight: 900; color: var(--success); margin: 16px 0; }
+  .cert-seal { width:80px;height:80px;border-radius:50%;border:3px solid var(--warning);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 12px;background:rgba(255,209,102,0.1); }
+  .cert-sig { margin-top:20px;border-top:1px solid var(--border);padding-top:16px;display:flex;justify-content:space-around;gap:20px; }
+  .sig-line { flex:1;text-align:center; }
+  .sig-line div:first-child { border-top:1px solid var(--text2);padding-top:6px;font-size:0.8rem;color:var(--text2); }
+  .print-btn, .pdf-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 5px;
+    transition: all 0.3s;
+  }
+  .print-btn { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+  .pdf-btn { background: linear-gradient(135deg, var(--accent), var(--danger)); color: white; }
+  .print-btn:hover, .pdf-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+  /* START SCREEN */
+  #start-screen {
+    background: linear-gradient(135deg, #0d1b2a 0%, #1a3a5c 60%, #0a1a2a 100%);
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+  }
+  .start-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    max-width: 560px;
+    width: 100%;
+    text-align: center;
+    animation: fadeIn 0.6s ease;
+  }
+  .start-card h2 { font-size: 1.8rem; margin-bottom: 10px; background: linear-gradient(90deg, #00b4d8, #f72585); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+  .start-card p { color: var(--text2); margin-bottom: 24px; line-height: 1.6; }
+  .player-info { background: var(--card2); border-radius: 12px; padding: 16px; margin-bottom: 24px; text-align:left; }
+  .player-info-item { display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.9rem; }
+  .player-info-item:last-child { border-bottom:none; }
+  .player-info-item span:first-child { color:var(--text2); }
+  .player-info-item span:last-child { color:var(--text);font-weight:700; }
+  .section-overview { display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px;text-align:left; }
+  .section-ov-item { background:var(--card2);border-radius:10px;padding:12px; }
+  .section-ov-item h4 { font-size:0.85rem;color:var(--secondary);margin-bottom:4px; }
+  .section-ov-item p { font-size:0.75rem;color:var(--text2); }
+
+  /* CONFETTI */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* OVERLAY */
+  .overlay { position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px; }
+  .overlay.show { display:flex; }
+  .overlay-card { background:var(--card);border:2px solid var(--border);border-radius:20px;padding:36px;max-width:440px;width:100%;text-align:center;animation:fadeIn 0.4s; }
+  .overlay-icon { font-size:3rem;margin-bottom:16px;display:block; }
+  .overlay-card h3 { font-size:1.4rem;margin-bottom:12px; }
+  .overlay-card p { color:var(--text2);margin-bottom:20px;line-height:1.5; }
+
+  /* RESPONSIVE */
+  @media(max-width:768px) {
+    #game-screen { flex-direction:column; }
+    .evolution-panel { width:100%;min-width:unset;height:auto;position:relative;flex-direction:row;flex-wrap:wrap;justify-content:center;padding:15px; }
+    .animal-display { width:120px;height:120px; }
+    .animal-svg { width:80px;height:80px; }
+    .results-grid { grid-template-columns:1fr; }
+    .notes-panel { width:100%; right:-100%; }
+    .notes-panel.open { right:0; }
+    .matching-area { flex-direction:column; }
+    .section-overview { grid-template-columns:1fr; }
+  }
+  @media print {
+    body * { visibility: hidden; }
+    .certificate, .certificate * { visibility: visible; }
+    .certificate { position: absolute; inset: 0; border: none; }
+  }
+
+  .section-title { font-size:1.4rem;font-weight:800;margin-bottom:6px;color:var(--text); }
+  .section-desc { color:var(--text2);font-size:0.9rem;margin-bottom:20px; }
+  .score-display { font-size:3rem;font-weight:900;text-align:center;margin:20px 0;color:var(--success); }
+  .rating-badge { display:inline-block;padding:6px 20px;border-radius:20px;font-weight:700;font-size:1.1rem;margin:10px 0; }
+  .rating-excellent { background:rgba(6,214,160,0.2);color:var(--success);border:2px solid var(--success); }
+  .rating-good { background:rgba(0,180,216,0.2);color:var(--secondary);border:2px solid var(--secondary); }
+  .rating-pass { background:rgba(255,209,102,0.2);color:var(--warning);border:2px solid var(--warning); }
+  .rating-fail { background:rgba(239,71,111,0.2);color:var(--danger);border:2px solid var(--danger); }
+
+  .memory-note { background:rgba(255,209,102,0.1);border:1px solid var(--warning);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:0.85rem;color:var(--warning);text-align:center; }
+</style>
+</head>
+<body>
+
+<!-- REGISTRATION SCREEN -->
+<div id="reg-screen" class="screen active">
+  <div class="reg-container">
+    <span class="water-icon">💧</span>
+    <div class="game-title">
+      <h1>Water Guardians</h1>
+      <p>Human Impact on Earth's Water — Interactive Learning Game</p>
+    </div>
+    <div class="form-group">
+      <label for="inp-name">Full Name</label>
+      <input type="text" id="inp-name" placeholder="Enter your full name" oninput="validateReg()">
+    </div>
+    <div class="form-group">
+      <label for="inp-teacher">Teacher Name</label>
+      <input type="text" id="inp-teacher" placeholder="Enter your teacher's name" oninput="validateReg()">
+    </div>
+    <div class="form-group">
+      <label for="inp-school">School Name</label>
+      <input type="text" id="inp-school" placeholder="Enter your school name" oninput="validateReg()">
+    </div>
+    <button class="btn btn-primary" id="reg-btn" disabled onclick="register()">🚀 Start Game</button>
+  </div>
+</div>
+
+<!-- START SCREEN (after registration, before/after game) -->
+<div id="start-screen" class="screen">
+  <div class="start-card">
+    <div style="font-size:3.5rem;margin-bottom:15px;">🌊</div>
+    <h2>Water Guardians</h2>
+    <p>Test your knowledge about human impact on Earth's water. Complete all sections to earn your certificate!</p>
+    <div class="player-info" id="start-player-info"></div>
+    <div class="section-overview">
+      <div class="section-ov-item">
+        <h4>📝 Section 1: MCQ</h4>
+        <p>10 questions • Need 7/10 to continue</p>
+      </div>
+      <div class="section-ov-item">
+        <h4>✅ Section 2: True/False</h4>
+        <p>5 questions • Need 3/5 to continue</p>
+      </div>
+      <div class="section-ov-item">
+        <h4>🔗 Section 3: Matching</h4>
+        <p>Match pairs • Max 8 wrong attempts</p>
+      </div>
+      <div class="section-ov-item">
+        <h4>🧠 Section 4: Memory Game</h4>
+        <p>Not graded • Required for certificate</p>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="startGame()" id="play-btn">▶ Begin Game</button>
+    <div id="start-msg" style="margin-top:16px;color:var(--warning);font-size:0.9rem;display:none;"></div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen" class="screen">
+  <!-- Evolution Panel -->
+  <div class="evolution-panel">
+    <div class="evolution-title">🦁 Animal Evolution</div>
+    <div class="animal-display" id="animal-display">
+      <svg class="animal-svg" id="animal-svg" viewBox="0 0 100 100"></svg>
+    </div>
+    <div class="animal-name" id="animal-name">Rabbit</div>
+    <div class="animal-stage" id="animal-stage">Stage 1 of 8</div>
+    <div class="evolution-stages" id="evolution-stages"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Info Bar -->
+    <div class="info-bar" id="info-bar">
+      <div class="info-item"><span class="info-label">👤</span><span class="info-value" id="ib-name">—</span></div>
+      <div class="info-item"><span class="info-label">🏫</span><span class="info-value" id="ib-school">—</span></div>
+      <div class="info-item"><span class="info-label">📚</span><span class="info-value" id="ib-section">MCQ</span></div>
+      <div class="info-item"><span class="info-label">🎯</span><span class="info-value" id="ib-score">0%</span></div>
+      <div class="info-item"><span class="info-label">✅</span><span class="info-value" id="ib-done">0/0</span></div>
+      <div class="info-item"><span class="info-label">📅</span><span class="info-value" id="ib-date">—</span></div>
+      <div class="info-item"><span class="info-label">🕐</span><span class="info-value" id="ib-time">—</span></div>
+      <div class="info-item"><span class="info-label">📖</span><span class="info-value" id="ib-notes">0</span></div>
+      <div class="score-label">Score: MCQ + T/F + Matching only</div>
+    </div>
+    <div class="content-area" id="content-area">
+      <!-- Dynamic content injected here -->
+    </div>
+  </div>
+</div>
+
+<!-- Results Screen -->
+<div id="results-screen" class="screen">
+  <div style="padding:30px;max-width:750px;margin:0 auto;width:100%;">
+    <div id="results-content"></div>
+  </div>
+</div>
+
+<!-- Certificate Screen -->
+<div id="cert-screen" class="screen">
+  <div style="padding:30px;max-width:750px;margin:0 auto;width:100%;">
+    <div id="cert-content"></div>
+  </div>
+</div>
+
+<!-- Notes Panel -->
+<button class="notes-toggle" id="notes-toggle" onclick="toggleNotes()">📖 Study Notes</button>
+<div class="notes-panel" id="notes-panel">
+  <div class="notes-header">
+    <h3>📚 Study Notes</h3>
+    <button class="notes-close" onclick="toggleNotes()">✕ Close</button>
+  </div>
+  <div class="notes-search">
+    <input type="text" placeholder="🔍 Search notes..." id="notes-search-inp" oninput="searchNotes()">
+  </div>
+  <div class="notes-reminder">💡 Use these notes to help you answer — but try to remember on your own first!</div>
+  <div class="notes-body" id="notes-body"></div>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay">
+  <div class="overlay-card" id="overlay-card"></div>
+</div>
+
+<script>
+// ==================== AUDIO ====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  return audioCtx;
+}
+function playTone(freq, type, duration, vol=0.3, startDelay=0) {
+  try {
+    const ctx = getAudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + startDelay);
+    g.gain.setValueAtTime(vol, ctx.currentTime + startDelay);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startDelay + duration);
+    o.start(ctx.currentTime + startDelay);
+    o.stop(ctx.currentTime + startDelay + duration);
+  } catch(e){}
+}
+function soundCorrect() { playTone(523,`sine`,0.15); playTone(659,`sine`,0.15,0.3,0.15); playTone(784,`sine`,0.25,0.3,0.3); }
+function soundWrong() { playTone(220,`sawtooth`,0.1,0.2); playTone(180,`sawtooth`,0.3,0.2,0.1); }
+function soundSection() { [523,587,659,784].forEach((f,i)=>playTone(f,`sine`,0.3,0.3,i*0.15)); }
+function soundAchieve() { [523,659,784,1047].forEach((f,i)=>{ playTone(f,`sine`,0.4,0.25,i*0.1); }); }
+function soundCert() { const n=[523,587,659,784,880,1047]; n.forEach((f,i)=>{ playTone(f,`sine`,0.5,0.2,i*0.12); playTone(f*2,`sine`,0.5,0.1,i*0.12+0.05); }); }
+function soundFlip() { playTone(600,`sine`,0.08,0.15); }
+function soundMatch() { playTone(880,`sine`,0.1,0.2); playTone(1100,`sine`,0.15,0.2,0.1); }
+
+// ==================== STATE ====================
+let state = {
+  student: '', teacher: '', school: '',
+  section: 'mcq',
+  mcqScore: 0, tfScore: 0, matchScore: 0,
+  mcqAnswered: 0, tfAnswered: 0,
+  mcqQuestions: [], tfQuestions: [],
+  matchPairs: [], matchAttempts: 0, matchCorrect: 0,
+  memoryMoves: 0, memoryPairs: 0,
+  notesOpened: 0, notesOpen: false,
+  evolutionStage: 0,
+  startTime: null, endTime: null,
+  gameComplete: false,
+  memoryComplete: false,
+  totalGradedCorrect: 0, totalGraded: 16,
+  matchSelectedLeft: null, matchSelectedRight: null
+};
+
+// ==================== ANIMALS ====================
+const ANIMALS = [
+  { name: 'Rabbit', emoji: '🐰', stage: 'Beginner', color: '#f0d0e0' },
+  { name: 'Cat', emoji: '🐱', stage: 'Learner', color: '#e0d0f0' },
+  { name: 'Fox', emoji: '🦊', stage: 'Explorer', color: '#f0e0d0' },
+  { name: 'Deer', emoji: '🦌', stage: 'Seeker', color: '#d0e8d0' },
+  { name: 'Wolf', emoji: '🐺', stage: 'Guardian', color: '#d0d8e8' },
+  { name: 'Bear', emoji: '🐻', stage: 'Protector', color: '#e8d8d0' },
+  { name: 'Tiger', emoji: '🐯', stage: 'Champion', color: '#f0e8d0' },
+  { name: '🦁 Lion', emoji: '🦁', stage: 'Water Guardian!', color: '#ffd700' }
+];
+
+function getAnimalSVG(idx) {
+  const emojis = ['🐰','🐱','🦊','🦌','🐺','🐻','🐯','🦁'];
+  const colors = ['#f9d5e5','#d5c5f9','#f9e5c5','#c5f9d5','#c5d5f9','#f9c5c5','#f9f0c5','#ffd700'];
+  const e = emojis[idx] || '🐰';
+  const c = colors[idx] || '#aaa';
+  return `<text x="50" y="70" font-size="60" text-anchor="middle" dominant-baseline="middle">${e}</text>`;
+}
+
+function updateEvolution() {
+  const stage = state.evolutionStage;
+  const animal = ANIMALS[Math.min(stage, ANIMALS.length-1)];
+  const svg = document.getElementById('animal-svg');
+  const disp = document.getElementById('animal-display');
+  if (svg) {
+    svg.innerHTML = getAnimalSVG(Math.min(stage, ANIMALS.length-1));
+    svg.style.animation = 'evolve 0.8s ease';
+    setTimeout(()=>{ if(svg) svg.style.animation=''; }, 800);
+  }
+  if (document.getElementById('animal-name')) document.getElementById('animal-name').textContent = ANIMALS[Math.min(stage, ANIMALS.length-1)].name;
+  if (document.getElementById('animal-stage')) document.getElementById('animal-stage').textContent = `Stage ${Math.min(stage+1, 8)} of 8 — ${ANIMALS[Math.min(stage, ANIMALS.length-1)].stage}`;
+  if (disp) {
+    if (stage >= 7) {
+      disp.style.borderColor = '#ffd700';
+      disp.style.background = 'radial-gradient(circle, rgba(255,215,0,0.3), rgba(255,215,0,0.05))';
+      triggerConfetti();
+      soundAchieve();
+    }
+  }
+  renderStages();
+}
+function renderStages() {
+  const el = document.getElementById('evolution-stages');
+  if (!el) return;
+  el.innerHTML = ANIMALS.map((a,i)=>{
+    const cls = i < state.evolutionStage ? 'done' : i === state.evolutionStage ? 'current' : 'locked';
+    return `<div class="stage-item ${cls}"><div class="stage-dot"></div><span>${a.emoji} ${a.name}</span></div>`;
+  }).join('');
+}
+
+// ==================== CONFETTI ====================
+function triggerConfetti() {
+  const colors = ['#f72585','#ffd166','#06d6a0','#00b4d8','#7209b7','#4cc9f0'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random()*100+'vw';
+      el.style.top = '-20px';
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+      el.style.width = (Math.random()*10+6)+'px';
+      el.style.height = (Math.random()*10+6)+'px';
+      el.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+      el.style.animationDuration = (Math.random()*3+2)+'s';
+      el.style.animationDelay = Math.random()*2+'s';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(), 5000);
+    }, i*30);
+  }
+}
+
+// ==================== REGISTRATION ====================
+function validateReg() {
+  const n = document.getElementById('inp-name').value.trim();
+  const t = document.getElementById('inp-teacher').value.trim();
+  const s = document.getElementById('inp-school').value.trim();
+  document.getElementById('inp-name').className = n ? 'valid' : '';
+  document.getElementById('inp-teacher').className = t ? 'valid' : '';
+  document.getElementById('inp-school').className = s ? 'valid' : '';
+  document.getElementById('reg-btn').disabled = !(n && t && s);
+}
+function register() {
+  const n = document.getElementById('inp-name').value.trim();
+  const t = document.getElementById('inp-teacher').value.trim();
+  const s = document.getElementById('inp-school').value.trim();
+  if (!n||!t||!s) return;
+  state.student = n; state.teacher = t; state.school = s;
+  localStorage.setItem('wg_student', n);
+  localStorage.setItem('wg_teacher', t);
+  localStorage.setItem('wg_school', s);
+  showScreen('start-screen');
+  renderStartScreen();
+}
+function loadSavedReg() {
+  state.student = localStorage.getItem('wg_student') || '';
+  state.teacher = localStorage.getItem('wg_teacher') || '';
+  state.school = localStorage.getItem('wg_school') || '';
+  if (state.student) {
+    document.getElementById('inp-name').value = state.student;
+    document.getElementById('inp-teacher').value = state.teacher;
+    document.getElementById('inp-school').value = state.school;
+    validateReg();
+  }
+}
+
+// ==================== SCREENS ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>{ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+  const notesToggle = document.getElementById('notes-toggle');
+  const gameScreens = ['game-screen','results-screen','cert-screen'];
+  notesToggle.style.display = gameScreens.includes(id) ? 'block' : 'none';
+}
+
+// ==================== RESET ====================
+function resetProgress(keepNames=true) {
+  state.section = 'mcq';
+  state.mcqScore = 0; state.tfScore = 0; state.matchScore = 0;
+  state.mcqAnswered = 0; state.tfAnswered = 0;
+  state.mcqQuestions = []; state.tfQuestions = [];
+  state.matchPairs = []; state.matchAttempts = 0; state.matchCorrect = 0;
+  state.memoryMoves = 0; state.memoryPairs = 0;
+  state.evolutionStage = 0;
+  state.gameComplete = false; state.memoryComplete = false;
+  state.totalGradedCorrect = 0;
+  state.matchSelectedLeft = null; state.matchSelectedRight = null;
+  if (!keepNames) { state.student=''; state.teacher=''; state.school=''; }
+}
+
+function goToStart(msg='', keepNames=true) {
+  resetProgress(keepNames);
+  showScreen('start-screen');
+  renderStartScreen(msg);
+}
+
+function renderStartScreen(failMsg='') {
+  const pi = document.getElementById('start-player-info');
+  if (pi) pi.innerHTML = `
+    <div class="player-info-item"><span>👤 Student</span><span>${state.student||'—'}</span></div>
+    <div class="player-info-item"><span>👩‍🏫 Teacher</span><span>${state.teacher||'—'}</span></div>
+    <div class="player-info-item"><span>🏫 School</span><span>${state.school||'—'}</span></div>
+  `;
+  const msg = document.getElementById('start-msg');
+  if (msg) {
+    if (failMsg) { msg.innerHTML = failMsg; msg.style.display='block'; }
+    else msg.style.display='none';
+  }
+}
+
+// ==================== START GAME ====================
+function startGame() {
+  resetProgress(true);
+  state.startTime = new Date();
+  showScreen('game-screen');
+  updateInfoBar();
+  updateEvolution();
+  buildNotes();
+  startSection('mcq');
+}
+
+// ==================== INFO BAR ====================
+function updateInfoBar() {
+  document.getElementById('ib-name').textContent = state.student || '—';
+  document.getElementById('ib-school').textContent = state.school || '—';
+  const sectionNames = {mcq:'MCQ',tf:'True/False',match:'Matching',memory:'Memory Game'};
+  document.getElementById('ib-section').textContent = sectionNames[state.section]||state.section;
+  const total = state.mcqAnswered + state.tfAnswered + (state.matchCorrect > 0 ? state.matchPairs.length : 0);
+  const correct = state.mcqScore + state.tfScore + state.matchScore;
+  const gradedTotal = 15 + state.matchPairs.length;
+  const pct = gradedTotal > 0 ? Math.round((correct/gradedTotal)*100) : 0;
+  document.getElementById('ib-score').textContent = pct+'%';
+  document.getElementById('ib-done').textContent = `${correct}/${gradedTotal}`;
+  document.getElementById('ib-notes').textContent = state.notesOpened;
+}
+function startClock() {
+  setInterval(()=>{
+    const now = new Date();
+    const d = document.getElementById('ib-date');
+    const t = document.getElementById('ib-time');
+    if(d) d.textContent = now.toLocaleDateString();
+    if(t) t.textContent = now.toLocaleTimeString();
+  }, 1000);
+}
+
+// ==================== NOTES ====================
+const notesRaw = [
+  { type:'h4', text:'How Humans Pollute Water' },
+  { type:'p', text:'Human activities can pollute water in rivers, lakes, and oceans.' },
+  { type:'h5', text:'Common Pollutants:' },
+  { type:'ul', items:['Litter / rubbish','Chemicals (poured into drains or waterways)','Oil spills','Sewage','Factory waste released into rivers'] },
+  { type:'h4', text:'What Pollution Does to Living Things' },
+  { type:'ul', items:['Harms fish and aquatic animals','Damages water plants','Makes water unsafe for humans','Oil spills especially harm marine life'] },
+  { type:'h4', text:'Soil Erosion and Streams (Importance of Trees)' },
+  { type:'ul', items:['Trees near streams hold soil in place and prevent erosion','Clearing trees (e.g., for a swimming pool) causes more soil erosion','More sediment washes into streams, reducing water quality','Solution: Plant new trees or vegetation near streams'] },
+  { type:'h4', text:'Ways to Protect Water' },
+  { type:'h5', text:'Prevent Pollution:' },
+  { type:'ul', items:['Use proper waste disposal — never dump into waterways','Avoid pouring chemicals into sinks or drains','Reduce single-use plastics'] },
+  { type:'h5', text:'Conserve Water:' },
+  { type:'ul', items:['Fix leaking faucets','Turn off taps when not in use (e.g., brushing teeth)','Take shorter showers','Run washing machines only with a full load'] },
+  { type:'h4', text:'Why Monitoring Water Resources Matters' },
+  { type:'p', text:'Monitoring Earth\'s water resources helps ensure clean, safe, and sustainable water supplies for people and the environment.' }
+];
+
+function buildNotes() {
+  renderNotes('');
+}
+function renderNotes(search) {
+  const body = document.getElementById('notes-body');
+  if (!body) return;
+  let html = '';
+  notesRaw.forEach(item => {
+    if (item.type==='h4') html += `<h4>${highlightText(item.text, search)}</h4>`;
+    else if (item.type==='h5') html += `<h5>${highlightText(item.text, search)}</h5>`;
+    else if (item.type==='p') html += `<p>${highlightText(item.text, search)}</p>`;
+    else if (item.type==='ul') {
+      html += '<ul>'+item.items.map(i=>`<li>${highlightText(i,search)}</li>`).join('')+'</ul>';
+    }
+  });
+  body.innerHTML = html;
+}
+function highlightText(text, search) {
+  if (!search) return text;
+  const re = new RegExp(`(${search.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+  return text.replace(re, '<span class="highlight">$1</span>');
+}
+function searchNotes() {
+  renderNotes(document.getElementById('notes-search-inp').value.trim());
+}
+function toggleNotes() {
+  state.notesOpen = !state.notesOpen;
+  const panel = document.getElementById('notes-panel');
+  if (state.notesOpen) {
+    panel.classList.add('open');
+    state.notesOpened++;
+    updateInfoBar();
+  } else {
+    panel.classList.remove('open');
+  }
+}
+
+// ==================== QUESTIONS ====================
+const ALL_MCQ = [
+  { q: 'Which of the following is a common water pollutant caused by human activity?', opts:['Sunlight','Rubbish/litter','Wind','Rocks'], ans:1, exp:'Rubbish/litter is a common pollutant that humans introduce into waterways.' },
+  { q: 'What does factory waste released into rivers do to water quality?', opts:['Improves it','Has no effect','Increases pollution','Purifies the water'], ans:2, exp:'Factory waste released into rivers increases pollution.' },
+  { q: 'Which type of spill particularly affects marine life?', opts:['Water spills','Oil spills','Milk spills','Sand spills'], ans:1, exp:'Oil spills particularly affect marine life and aquatic ecosystems.' },
+  { q: 'What role do trees near streams play?', opts:['Increase water pollution','Cause flooding','Prevent soil erosion','Add chemicals to water'], ans:2, exp:'Trees near streams hold soil in place, preventing soil erosion.' },
+  { q: 'If trees are cleared near a stream, what is most likely to happen?', opts:['Water becomes cleaner','More sediment washes into the stream','Aquatic animals thrive','Pollution decreases'], ans:1, exp:'Clearing trees leads to more soil erosion and more sediment in streams.' },
+  { q: 'Which of these is the best way to conserve water at home?', opts:['Leave taps running','Take longer showers','Fix leaking faucets','Wash small loads frequently'], ans:2, exp:'Fixing leaking faucets is an effective way to conserve water.' },
+  { q: 'Why should you avoid pouring chemicals down the drain?', opts:['It helps fish grow','It can pollute waterways','It makes water warmer','It has no effect'], ans:1, exp:'Chemicals poured down drains can enter waterways and cause pollution.' },
+  { q: 'What is the purpose of monitoring Earth\'s water resources?', opts:['To increase pollution','To ensure clean and sustainable water supplies','To remove trees','To cause flooding'], ans:1, exp:'Monitoring helps ensure clean, safe, and sustainable water supplies.' },
+  { q: 'Which action helps reduce plastic entering waterways?', opts:['Using more plastic bags','Burning plastics','Reducing single-use plastics','Throwing plastics in rivers'], ans:2, exp:'Reducing single-use plastics means less plastic enters waterways.' },
+  { q: 'What is sewage classified as in terms of water pollution?', opts:['A nutrient','A water pollutant','A cleaning agent','A tree'], ans:1, exp:'Sewage is a common water pollutant caused by human activity.' },
+  { q: 'Which action helps prevent water pollution from households?', opts:['Dumping chemicals in streams','Proper waste disposal','Using more single-use plastics','Removing riverside trees'], ans:1, exp:'Proper waste disposal prevents pollutants from entering waterways.' },
+  { q: 'What can reduce sediment washing into streams?', opts:['Clearing more trees','Running washing machines with small loads','Planting trees near streams','Pouring oil into streams'], ans:2, exp:'Planting trees or vegetation near streams reduces erosion and sediment.' },
+  { q: 'Which of these is NOT a way to conserve water?', opts:['Taking shorter showers','Turning off taps while brushing teeth','Running a washing machine with a full load','Leaving the hose running all day'], ans:3, exp:'Leaving a hose running wastes water rather than conserving it.' },
+  { q: 'How does water pollution affect humans?', opts:['It has no effect on humans','It makes water unsafe to drink','It improves the taste of water','It increases water supply'], ans:1, exp:'Water pollution can make water unsafe for human use and consumption.' },
+  { q: 'What happens to aquatic organisms when sediment increases in streams?', opts:['They grow larger','They are unaffected','They can be harmed','They produce more oxygen'], ans:2, exp:'Increased sediment reduces water quality and can harm aquatic organisms.' }
+];
+
+const ALL_TF = [
+  { q: 'Oil spills are a form of water pollution that particularly affects marine life.', ans: true, exp: 'True — oil spills are especially harmful to marine ecosystems.' },
+  { q: 'Trees near streams help prevent soil erosion by holding soil in place.', ans: true, exp: 'True — tree roots anchor soil and reduce erosion near waterways.' },
+  { q: 'Pouring chemicals down drains has no effect on water quality.', ans: false, exp: 'False — chemicals can travel through drains into waterways and cause pollution.' },
+  { q: 'Monitoring water resources has no benefit for sustainable water supply.', ans: false, exp: 'False — monitoring helps ensure clean and sustainable water supplies.' },
+  { q: 'Reducing single-use plastics can help prevent water pollution.', ans: true, exp: 'True — less plastic means less plastic entering rivers and oceans.' },
+  { q: 'Running a washing machine with a small load is a good way to conserve water.', ans: false, exp: 'False — you should run washing machines only with a full load to save water.' },
+  { q: 'Clearing trees near streams increases sediment washing into the water.', ans: true, exp: 'True — without trees, soil erodes more easily into nearby streams.' },
+  { q: 'Throwing rubbish into a river can harm fish and other living things.', ans: true, exp: 'True — litter in waterways harms aquatic life.' }
+];
+
+const MATCH_PAIRS = [
+  { left: 'Oil spills', right: 'Harms marine life' },
+  { left: 'Trees near streams', right: 'Prevent soil erosion' },
+  { left: 'Sewage', right: 'Common water pollutant' },
+  { left: 'Fix leaking faucets', right: 'Conserve water' },
+  { left: 'Single-use plastics', right: 'Reduce to stop pollution' },
+  { left: 'Factory waste in rivers', right: 'Increases water pollution' },
+  { left: 'Monitoring water resources', right: 'Ensures sustainable supply' },
+  { left: 'Planting trees by streams', right: 'Reduces sediment in water' }
+];
+
+const MEMORY_PAIRS = [
+  { a: 'Oil spill', b: '🌊 Marine harm' },
+  { a: 'Trees = soil', b: '🌳 Erosion stop' },
+  { a: 'Sewage', b: '🚿 Pollutant' },
+  { a: 'Fix leaks', b: '💧 Save water' },
+  { a: 'No plastics', b: '♻️ Less pollution' },
+  { a: 'Factory waste', b: '🏭 River polluter' },
+  { a: 'Monitor water', b: '📊 Safe supply' },
+  { a: 'Plant trees', b: '🌱 Clean streams' }
+];
+
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-0.5); }
+
+// ==================== SECTIONS ====================
+function startSection(section) {
+  state.section = section;
+  updateInfoBar();
+  if (section === 'mcq') startMCQ();
+  else if (section === 'tf') startTF();
+  else if (section === 'match') startMatch();
+  else if (section === 'memory') startMemory();
+}
+
+// ---- MCQ ----
+function startMCQ() {
+  state.mcqQuestions = shuffle(ALL_MCQ).slice(0,10);
+  state.mcqScore = 0; state.mcqAnswered = 0;
+  showMCQ(0);
+}
+function showMCQ(idx) {
+  const q = state.mcqQuestions[idx];
+  const ca = document.getElementById('content-area');
+  const letters = ['A','B','C','D'];
+  ca.innerHTML = `
+    <div class="question-card">
+      <span class="section-badge badge-mcq">📝 Section 1: Multiple Choice</span>
+      <div class="question-counter"><span>Question ${idx+1} of 10</span><span>${state.mcqScore} correct so far</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${(idx/10)*100}%"></div></div>
+      <div class="question-text">${q.q}</div>
+      <ul class="options-list">
+        ${q.opts.map((o,i)=>`
+          <li><button class="option-btn" id="opt-${i}" onclick="answerMCQ(${idx},${i})">
+            <span class="option-letter">${letters[i]}</span>${o}
+          </button></li>
+        `).join('')}
+      </ul>
+      <div id="mcq-feedback" style="display:none"></div>
+      <button class="next-btn" id="mcq-next" onclick="nextMCQ(${idx+1})">Next Question →</button>
+    </div>
+  `;
+}
+function answerMCQ(idx, chosen) {
+  const q = state.mcqQuestions[idx];
+  const correct = q.ans;
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('mcq-feedback');
+  fb.style.display='block';
+  if (chosen === correct) {
+    document.getElementById(`opt-${chosen}`).classList.add('correct');
+    fb.innerHTML=`<div class="feedback-box feedback-correct">✅ Correct! ${q.exp}</div>`;
+    state.mcqScore++;
+    soundCorrect();
+  } else {
+    document.getElementById(`opt-${chosen}`).classList.add('wrong');
+    document.getElementById(`opt-${correct}`).classList.add('correct');
+    fb.innerHTML=`<div class="feedback-box feedback-wrong">❌ Incorrect. The correct answer is: <strong>${q.opts[correct]}</strong>. ${q.exp}</div>`;
+    soundWrong();
+  }
+  state.mcqAnswered++;
+  document.getElementById('mcq-next').classList.add('show');
+  updateInfoBar();
+}
+function nextMCQ(next) {
+  if (next < 10) { showMCQ(next); }
+  else {
+    // End of MCQ
+    soundSection();
+    if (state.mcqScore < 7) {
+      state.evolutionStage = Math.min(state.evolutionStage+1, 7);
+      updateEvolution();
+      showFailOverlay('MCQ', state.mcqScore, 10, 7,
+        ()=>goToStart(`⚠️ You scored ${state.mcqScore}/10 on MCQ. You need at least 7/10. Please try again!`)
+      );
+    } else {
+      state.evolutionStage = Math.min(state.evolutionStage+1, 7);
+      updateEvolution();
+      showPassOverlay('MCQ', state.mcqScore, 10, ()=>startSection('tf'));
+    }
+  }
+}
+
+// ---- TRUE/FALSE ----
+function startTF() {
+  state.tfQuestions = shuffle(ALL_TF).slice(0,5);
+  state.tfScore = 0; state.tfAnswered = 0;
+  showTF(0);
+}
+function showTF(idx) {
+  const q = state.tfQuestions[idx];
+  const ca = document.getElementById('content-area');
+  ca.innerHTML = `
+    <div class="question-card">
+      <span class="section-badge badge-tf">✅ Section 2: True or False</span>
+      <div class="question-counter"><span>Question ${idx+1} of 5</span><span>${state.tfScore} correct so far</span></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${(idx/5)*100}%"></div></div>
+      <div class="question-text">${q.q}</div>
+      <div class="tf-btns">
+        <button class="tf-btn tf-true" id="tf-true" onclick="answerTF(${idx},true)">✅ True</button>
+        <button class="tf-btn tf-false" id="tf-false" onclick="answerTF(${idx},false)">❌ False</button>
+      </div>
+      <div id="tf-feedback" style="display:none"></div>
+      <button class="next-btn" id="tf-next" onclick="nextTF(${idx+1})">Next Question →</button>
+    </div>
+  `;
+}
+function answerTF(idx, chosen) {
+  const q = state.tfQuestions[idx];
+  document.getElementById('tf-true').disabled=true;
+  document.getElementById('tf-false').disabled=true;
+  const fb = document.getElementById('tf-feedback');
+  fb.style.display='block';
+  if (chosen === q.ans) {
+    document.getElementById(chosen ? 'tf-true' : 'tf-false').classList.add('correct');
+    fb.innerHTML=`<div class="feedback-box feedback-correct">✅ Correct! ${q.exp}</div>`;
+    state.tfScore++;
+    soundCorrect();
+  } else {
+    document.getElementById(chosen ? 'tf-true' : 'tf-false').classList.add('wrong');
+    document.getElementById(q.ans ? 'tf-true' : 'tf-false').classList.add('correct');
+    fb.innerHTML=`<div class="feedback-box feedback-wrong">❌ Incorrect. The answer is <strong>${q.ans ? 'True' : 'False'}</strong>. ${q.exp}</div>`;
+    soundWrong();
+  }
+  state.tfAnswered++;
+  document.getElementById('tf-next').classList.add('show');
+  updateInfoBar();
+}
+function nextTF(next) {
+  if (next < 5) { showTF(next); }
+  else {
+    soundSection();
+    if (state.tfScore < 3) {
+      state.evolutionStage = Math.min(state.evolutionStage+1, 7);
+      updateEvolution();
+      showFailOverlay('True/False', state.tfScore, 5, 3,
+        ()=>goToStart(`⚠️ You scored ${state.tfScore}/5 on True/False. You need at least 3/5. Please try again!`)
+      );
+    } else {
+      state.evolutionStage = Math.min(state.evolutionStage+1, 7);
+      updateEvolution();
+      showPassOverlay('True/False', state.tfScore, 5, ()=>startSection('match'));
+    }
+  }
+}
+
+// ---- MATCHING ----
+let matchLeft=[], matchRight=[], matchSelL=null, matchSelR=null, matchAttempts=0, matchCorrectCount=0;
+function startMatch() {
+  matchLeft = shuffle(MATCH_PAIRS.slice(0,8));
+  matchRight = shuffle(matchLeft.map(p=>({...p})));
+  matchSelL = null; matchSelR = null; matchAttempts = 0; matchCorrectCount = 0;
+  state.matchPairs = MATCH_PAIRS.slice(0,8);
+  state.matchAttempts = 0; state.matchCorrect = 0;
+  renderMatch();
+}
+function renderMatch() {
+  const ca = document.getElementById('content-area');
+  ca.innerHTML = `
+    <div class="question-card">
+      <span class="section-badge badge-match">🔗 Section 3: Matching</span>
+      <div class="question-counter">
+        <span>Match all pairs</span>
+        <span class="match-attempts ${matchAttempts >= 6 ? 'attempts-danger' : ''}">❌ Incorrect attempts: ${matchAttempts}/8</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${(matchCorrectCount/matchLeft.length)*100}%"></div></div>
+      <p style="font-size:0.85rem;color:var(--text2);margin-bottom:15px;">Click a term on the left, then click its matching description on the right.</p>
+      <div class="matching-area">
+        <div class="match-col">
+          <div class="match-col-label">Terms</div>
+          ${matchLeft.map((p,i)=>`
+            <div class="match-item ${p.matched?'matched-correct':''}" id="ml-${i}" onclick="selectLeft(${i})" data-idx="${i}">
+              ${p.matched ? '✅ ' : ''}${p.left}
+            </div>
+          `).join('')}
+        </div>
+        <div class="match-connector">↔</div>
+        <div class="match-col">
+          <div class="match-col-label">Descriptions</div>
+          ${matchRight.map((p,i)=>`
+            <div class="match-item ${p.matched?'matched-correct':''}" id="mr-${i}" onclick="selectRight(${i})" data-idx="${i}">
+              ${p.matched ? '✅ ' : ''}${p.right}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div id="match-feedback" style="margin-top:12px;"></div>
+    </div>
+  `;
+}
+function selectLeft(i) {
+  if (matchLeft[i].matched) return;
+  matchSelL = i;
+  document.querySelectorAll('.match-item[id^="ml-"]').forEach(el=>el.classList.remove('selected'));
+  const el = document.getElementById(`ml-${i}`);
+  if (el) el.classList.add('selected');
+  if (matchSelR !== null) tryMatch();
+}
+function selectRight(i) {
+  if (matchRight[i].matched) return;
+  matchSelR = i;
+  document.querySelectorAll('.match-item[id^="mr-"]').forEach(el=>el.classList.remove('selected'));
+  const el = document.getElementById(`mr-${i}`);
+  if (el) el.classList.add('selected');
+  if (matchSelL !== null) tryMatch();
+}
+function tryMatch() {
+  const li = matchSelL, ri = matchSelR;
+  matchSelL = null; matchSelR = null;
+  const lItem = matchLeft[li];
+  const rItem = matchRight[ri];
+  const fb = document.getElementById('match-feedback');
+  if (lItem.left === rItem.left) {
+    lItem.matched = true; rItem.matched = true;
+    matchCorrectCount++;
+    state.matchCorrect++;
+    soundMatch();
+    if (fb) fb.innerHTML=`<div class="feedback-box feedback-correct">✅ Correct match! "${lItem.left}" → "${rItem.right}"</div>`;
+    if (matchCorrectCount >= matchLeft.length) {
+      // All matched
+      setTimeout(()=>{
+        state.matchScore = matchCorrectCount;
+        state.evolutionStage = Math.min(state.evolutionStage+1, 7);
+        updateEvolution();
+        soundSection();
+        checkFinalScore();
+      }, 1000);
+      renderMatch();
+      return;
+    }
+    renderMatch();
+  } else {
+    matchAttempts++;
+    state.matchAttempts++;
+    soundWrong();
+    const elL = document.getElementById(`ml-${li}`);
+    const elR = document.getElementById(`mr-${ri}`);
+    if(elL){elL.classList.add('matched-wrong');setTimeout(()=>{elL.classList.remove('matched-wrong');if(!lItem.matched)elL.classList.remove('selected');renderMatch();},1000);}
+    if(elR){elR.classList.add('matched-wrong');setTimeout(()=>{elR.classList.remove('matched-wrong');},1000);}
+    if (fb) fb.innerHTML=`<div class="feedback-box feedback-wrong">❌ Incorrect match. Try again! (${matchAttempts}/8 attempts)</div>`;
+    if (matchAttempts >= 8) {
+      setTimeout(()=>{
+        goToStart(`⚠️ You made 8 incorrect attempts in Matching. Please try again!`);
+      }, 1200);
+      return;
+    }
+    renderMatch();
+    if (fb) document.getElementById('match-feedback').innerHTML=`<div class="feedback-box feedback-wrong">❌ Incorrect match. Try again! (${matchAttempts}/8 attempts)</div>`;
+  }
+  updateInfoBar();
+}
+
+// ---- FINAL SCORE CHECK ----
+function checkFinalScore() {
+  const total = state.mcqScore + state.tfScore + state.matchScore;
+  const possible = 10 + 5 + matchLeft.length;
+  const pct = Math.round((total/possible)*100);
+  if (pct < 75) {
+    showFailScoreOverlay(total, possible, pct);
+  } else {
+    state.evolutionStage = 7;
+    updateEvolution();
+    showPassScoreOverlay(total, possible, pct);
+  }
+}
+function showFailScoreOverlay(correct, total, pct) {
+  showOverlay(`
+    <span class="overlay-icon">😔</span>
+    <h3 style="color:var(--danger)">Score Below 75%</h3>
+    <p>You scored <strong>${correct}/${total} (${pct}%)</strong> on the graded sections.<br>You need at least 75% to unlock the Memory Game and earn your certificate.<br><br>Don't give up — review the study notes and try again!</p>
+    <button class="btn btn-danger" onclick="hideOverlay();goToStart('⚠️ Score was ${pct}%. You need 75% to continue. Review the notes and try again!')">🔄 Try Again</button>
+  `);
+}
+function showPassScoreOverlay(correct, total, pct) {
+  triggerConfetti();
+  soundAchieve();
+  showOverlay(`
+    <span class="overlay-icon">🎉</span>
+    <h3 style="color:var(--success)">Excellent! Score: ${pct}%</h3>
+    <p>You scored <strong>${correct}/${total}</strong> — that's ${pct}%!<br>You've unlocked the Memory Game! 🧠<br>Complete it to earn your certificate.</p>
+    <button class="btn btn-success" onclick="hideOverlay();startSection('memory')">🧠 Start Memory Game →</button>
+  `);
+}
+
+// ---- OVERLAYS ----
+function showFailOverlay(section, score, total, needed, cb) {
+  showOverlay(`
+    <span class="overlay-icon">😔</span>
+    <h3 style="color:var(--danger)">${section} — Below Passing Score</h3>
+    <p>You scored <strong>${score}/${total}</strong>.<br>You need at least <strong>${needed}/${total}</strong> to continue.<br><br>Review the study notes and try again!</p>
+    <button class="btn btn-danger" onclick="hideOverlay();(${cb})()">🔄 Return to Start</button>
+  `);
+}
+function showPassOverlay(section, score, total, cb) {
+  soundSection();
+  showOverlay(`
+    <span class="overlay-icon">🎉</span>
+    <h3 style="color:var(--success)">${section} Complete!</h3>
+    <p>You scored <strong>${score}/${total}</strong> — well done!<br>Moving to the next section...</p>
+    <button class="btn btn-success" onclick="hideOverlay();(${cb})()">Continue →</button>
+  `);
+}
+function showOverlay(html) {
+  document.getElementById('overlay-card').innerHTML = html;
+  document.getElementById('overlay').classList.add('show');
+}
+function hideOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+}
+
+// ---- MEMORY GAME ----
+let memCards=[], memFlipped=[], memLocked=false, memPairsFound=0, memMoves=0, memTimer=null, memSeconds=0;
+function startMemory() {
+  state.section='memory';
+  updateInfoBar();
+  memCards=[]; memFlipped=[]; memLocked=false; memPairsFound=0; memMoves=0; memSeconds=0;
+  const pairs = [...MEMORY_PAIRS,...MEMORY_PAIRS];
+  const shuffled = shuffle(pairs);
+  memCards = shuffled.map((c,i)=>({...c, id:i, flipped:false, matched:false}));
+  startMemTimer();
+  renderMemory();
+}
+function startMemTimer() {
+  if (memTimer) clearInterval(memTimer);
+  memTimer = setInterval(()=>{
+    memSeconds++;
+    const el = document.getElementById('mem-timer');
+    if(el) el.textContent = formatTime(memSeconds);
+  },1000);
+}
+function formatTime(s) {
+  return `${Math.floor(s/60).toString().padStart(2,'0')}:${(s%60).toString().padStart(2,'0')}`;
+}
+function renderMemory() {
+  const ca = document.getElementById('content-area');
+  const movesLeft = 90 - memMoves;
+  ca.innerHTML = `
+    <div style="max-width:560px;margin:0 auto;">
+      <span class="section-badge badge-memory">🧠 Memory Matching Game</span>
+      <div class="memory-note">🏆 This activity is not graded, but you must complete it to receive your certificate!</div>
+      <div class="memory-stats">
+        <div class="memory-stat"><div class="memory-stat-val" id="mem-timer">00:00</div><div>Time</div></div>
+        <div class="memory-stat"><div class="memory-stat-val" id="mem-moves">${memMoves}</div><div>Moves</div></div>
+        <div class="memory-stat"><div class="memory-stat-val">${memPairsFound}/8</div><div>Pairs</div></div>
+        <div class="memory-stat"><div class="memory-stat-val ${movesLeft<=20?'':''}">90</div><div>Move Limit</div></div>
+      </div>
+      ${movesLeft <= 20 ? `<p class="memory-warning">⚠️ Warning: ${movesLeft} moves remaining!</p>` : ''}
+      <div class="memory-grid">
+        ${memCards.map((c,i)=>`
+          <div class="memory-card ${c.flipped||c.matched?'flipped':''} ${c.matched?'matched':''}" 
+               onclick="flipMemCard(${i})" style="perspective:600px;">
+            <div class="card-front">💧</div>
+            <div class="card-back">${c.a||c.b}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  const timerEl = document.getElementById('mem-timer');
+  if(timerEl) timerEl.textContent = formatTime(memSeconds);
+}
+function flipMemCard(i) {
+  if (memLocked) return;
+  const card = memCards[i];
+  if (card.flipped || card.matched) return;
+  card.flipped = true;
+  soundFlip();
+  memFlipped.push(i);
+  renderMemory();
+  if (memFlipped.length === 2) {
+    memMoves++;
+    memLocked = true;
+    if (memMoves > 90) {
+      clearInterval(memTimer);
+      setTimeout(()=>{
+        goToStart('⚠️ You exceeded 90 moves in the Memory Game. Please try again!');
+      }, 800);
+      return;
+    }
+    const [a,b] = memFlipped;
+    const ca = memCards[a], cb = memCards[b];
+    // Match if either a.a==b.b or a.b==b.a or a.a==b.a (same pair)
+    const isMatch = (ca.a && cb.a && ca.a===cb.a) || (ca.b && cb.b && ca.b===cb.b) || (ca.a===cb.a && ca.b===cb.b);
+    // Actually check if they are from same pair (same content)
+    const pairMatch = (ca.a===cb.a && ca.b===cb.b) || 
+                      (ca.a===cb.b && ca.b===cb.a) ||
+                      false;
+    // They match if they share the same a and b values (same pair)
+    const matched = pairMatch;
+    setTimeout(()=>{
+      if (matched) {
+        memCards[a].matched=true; memCards[b].matched=true;
+        memPairsFound++;
+        soundMatch();
+        if (memPairsFound >= 8) {
+          clearInterval(memTimer);
+          state.memoryComplete = true;
+          state.memoryMoves = memMoves;
+          triggerConfetti();
+          soundAchieve();
+          setTimeout(()=>showResults(), 800);
+        }
+      } else {
+        memCards[a].flipped=false; memCards[b].flipped=false;
+      }
+      memFlipped=[];
+      memLocked=false;
+      renderMemory();
+    }, 1000);
+  }
+}
+
+// ==================== RESULTS ====================
+function showResults() {
+  showScreen('results-screen');
+  state.endTime = new Date();
+  const total = state.mcqScore + state.tfScore + state.matchScore;
+  const possible = 10 + 5 + MATCH_PAIRS.slice(0,8).length;
+  const pct = Math.round((total/possible)*100);
+  let rating='', ratingClass='';
+  if(pct>=90){rating='🌟 Outstanding';ratingClass='rating-excellent';}
+  else if(pct>=75){rating='🎯 Great Work';ratingClass='rating-good';}
+  else if(pct>=60){rating='👍 Good Effort';ratingClass='rating-pass';}
+  else{rating='📚 Keep Studying';ratingClass='rating-fail';}
+  const rc = document.getElementById('results-content');
+  rc.innerHTML = `
+    <div class="results-card">
+      <h2 style="text-align:center;color:var(--secondary);margin-bottom:6px;">📊 Final Results</h2>
+      <p style="text-align:center;color:var(--text2);margin-bottom:20px;">Human Impact on Earth's Water</p>
+      <div style="text-align:center;">
+        <div class="score-display">${pct}%</div>
+        <span class="rating-badge ${ratingClass}">${rating}</span>
+      </div>
+      <div class="results-grid">
+        <div class="result-item"><div class="result-item-label">👤 Student</div><div class="result-item-val" style="font-size:0.95rem">${state.student}</div></div>
+        <div class="result-item"><div class="result-item-label">👩‍🏫 Teacher</div><div class="result-item-val" style="font-size:0.95rem">${state.teacher}</div></div>
+        <div class="result-item"><div class="result-item-label">🏫 School</div><div class="result-item-val" style="font-size:0.95rem">${state.school}</div></div>
+        <div class="result-item"><div class="result-item-label">📅 Date</div><div class="result-item-val" style="font-size:0.95rem">${state.endTime.toLocaleDateString()}</div></div>
+        <div class="result-item"><div class="result-item-label">📝 MCQ Score</div><div class="result-item-val">${state.mcqScore}/10</div></div>
+        <div class="result-item"><div class="result-item-label">✅ True/False</div><div class="result-item-val">${state.tfScore}/5</div></div>
+        <div class="result-item"><div class="result-item-label">🔗 Matching</div><div class="result-item-val">${state.matchScore}/${MATCH_PAIRS.slice(0,8).length}</div></div>
+        <div class="result-item"><div class="result-item-label">🧠 Memory Game</div><div class="result-item-val" style="color:var(--success)">${state.memoryComplete?'✅ Completed':'❌ Not done'}</div></div>
+        <div class="result-item"><div class="result-item-label">🎯 Total Score</div><div class="result-item-val">${total}/${possible}</div></div>
+        <div class="result-item"><div class="result-item-label">📖 Notes Opened</div><div class="result-item-val">${state.notesOpened} times</div></div>
+        <div class="result-item"><div class="result-item-label">🦁 Evolution</div><div class="result-item-val" style="font-size:0.85rem">${ANIMALS[Math.min(state.evolutionStage,7)].name}</div></div>
+        <div class="result-item"><div class="result-item-label">🕐 Time</div><div class="result-item-val" style="font-size:0.85rem">${state.endTime.toLocaleTimeString()}</div></div>
+      </div>
+      <p style="text-align:center;font-size:0.78rem;color:var(--text2);margin-bottom:16px;font-style:italic;">Score based on MCQ + True/False + Matching only. Memory Game not graded.</p>
+      <p style="text-align:center;font-size:0.8rem;color:var(--text2);margin-bottom:16px;">📖 Study Notes Referenced: <strong>${state.notesOpened}</strong> times</p>
+      ${state.memoryComplete && pct>=75 ? `<button class="btn btn-success" onclick="showCertificate()" style="max-width:300px;margin:0 auto;">🎓 View Certificate</button>` : 
+        !state.memoryComplete ? `<p style="text-align:center;color:var(--warning)">⚠️ Complete the Memory Game to receive your certificate.</p>` :
+        `<button class="btn btn-warning" onclick="goToStart('Review the notes and try again!')" style="max-width:300px;margin:0 auto;">🔄 Try Again</button>`}
+    </div>
+  `;
+  buildNotes();
+}
+
+// ==================== CERTIFICATE ====================
+function showCertificate() {
+  showScreen('cert-screen');
+  soundCert();
+  triggerConfetti();
+  const total = state.mcqScore + state.tfScore + state.matchScore;
+  const possible = 10 + 5 + MATCH_PAIRS.slice(0,8).length;
+  const pct = Math.round((total/possible)*100);
+  const dateStr = state.endTime ? state.endTime.toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}) : new Date().toLocaleDateString();
+  const cc = document.getElementById('cert-content');
+  cc.innerHTML = `
+    <div style="text-align:center;margin-bottom:20px;">
+      <button class="print-btn" onclick="window.print()">🖨️ Print Certificate</button>
+      <button class="pdf-btn" onclick="savePDF()">📥 Save as PDF</button>
+      <button class="btn btn-primary" onclick="goToStart()" style="display:inline-block;width:auto;padding:12px 24px;margin:5px;">🔄 Play Again</button>
+    </div>
+    <div class="certificate" id="the-certificate">
+      <div class="cert-seal">🏆</div>
+      <div class="cert-title">🎓 Certificate of Successful Completion</div>
+      <div class="cert-subtitle">Human Impact on Earth's Water — Interactive Learning Game</div>
+      <hr style="border-color:rgba(255,209,102,0.3);margin:16px 0;">
+      <p class="cert-info">This is to certify that</p>
+      <div class="cert-name">${state.student}</div>
+      <p class="cert-info">has successfully completed all sections of the</p>
+      <p style="color:var(--secondary);font-size:1.1rem;font-weight:700;margin:8px 0;">Water Guardians Educational Game</p>
+      <div class="cert-score">${pct}%</div>
+      <p class="cert-info" style="color:var(--success);font-weight:700;">with a passing score of 75% or higher</p>
+      <p class="cert-info">MCQ: ${state.mcqScore}/10 &nbsp;|&nbsp; True/False: ${state.tfScore}/5 &nbsp;|&nbsp; Matching: ${state.matchScore}/${MATCH_PAIRS.slice(0,8).length}</p>
+      <p class="cert-info">Memory Game: ✅ Completed &nbsp;|&nbsp; Evolution: 🦁 ${ANIMALS[7].name}</p>
+      <hr style="border-color:rgba(255,209,102,0.3);margin:16px 0;">
+      <p class="cert-info">Issued on: <strong>${dateStr}</strong></p>
+      <div class="cert-sig">
+        <div class="sig-line">
+          <div>${state.teacher}</div>
+          <div>Teacher</div>
+        </div>
+        <div style="font-size:2rem;display:flex;align-items:center;">🌊</div>
+        <div class="sig-line">
+          <div>${state.school}</div>
+          <div>School</div>
+        </div>
+      </div>
+    </div>
+  `;
+  buildNotes();
+}
+function savePDF() {
+  const cert = document.getElementById('the-certificate');
+  const w = window.open('','_blank');
+  w.document.write(`<html><head><title>Certificate</title><style>
+    body{font-family:Arial,sans-serif;background:#0a1628;color:#e0f0ff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}
+    .certificate{background:linear-gradient(135deg,#0a1628,#1a2a4a,#0a1628);border:4px solid #ffd166;border-radius:20px;padding:40px;max-width:680px;text-align:center;}
+    .cert-title{font-size:1.6rem;color:#ffd166;font-weight:900;margin-bottom:8px;}
+    .cert-name{font-size:2rem;color:white;font-weight:900;margin:12px 0;text-decoration:underline;}
+    .cert-score{font-size:2.5rem;font-weight:900;color:#06d6a0;margin:16px 0;}
+    .cert-info{color:#a0c4e8;margin:6px 0;font-size:0.9rem;}
+    .cert-sig{margin-top:20px;border-top:1px solid #2a4a7a;padding-top:16px;display:flex;justify-content:space-around;}
+    .cert-seal{width:80px;height:80px;border-radius:50%;border:3px solid #ffd166;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 12px;}
+  </style></head><body>${cert.outerHTML}</body></html>`);
+  w.document.close();
+  setTimeout(()=>{ w.print(); }, 500);
+}
+
+// ==================== INIT ====================
+window.onload = function() {
+  loadSavedReg();
+  startClock();
+  showScreen('reg-screen');
+  buildNotes();
+  // If already registered, go to start
+  if (state.student) {
+    showScreen('start-screen');
+    renderStartScreen();
+  }
+};
+</script>
+</body>
+</html>
